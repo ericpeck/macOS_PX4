@@ -87,6 +87,39 @@ Running notes, kept as we go: decisions, what was run, what happened. Cleaned-up
 
 ---
 
+## 2026-12-15: Session 2, Gazebo worlds, camera and first mission
+
+**Goal:** Get a real environment in Gazebo instead of the empty grey world, and learn the camera and QGroundControl basics.
+
+**Done**
+- **Baylands world.** Launched with `PX4_GZ_WORLD=baylands make px4_sitl gz_x500`. The first load downloaded the scenery. Added a "Fly in a different world" part to Daily use, with the list of worlds in `Tools/simulation/gz/worlds/`.
+- **Gazebo didn't open on the first try.** PX4 printed `gazebo already running world: default`: a Gazebo server from earlier in the evening was still running in the background, so PX4 connected to it, ignored the Baylands setting and opened no window. Fix: `shutdown` at `pxh>`, `pkill -f "gz sim"`, check with `pgrep -fl "px4|gz sim"`, then launch again. Added to Daily use as a troubleshooting note.
+- **Camera wouldn't respond to the mouse.** PX4 tells Gazebo's camera to follow the drone at launch, and the camera is put back at the follow offset on every frame. Logged as **gotcha #3**.
+  - Publishing `track_mode: NONE` to `/gui/track` did **not** release it, even though `/gui/currently_tracked` then reported nothing.
+  - What worked: the `/gui/follow` service with an empty target. Confirmed by moving the camera with `/gui/move_to/pose` and seeing it stay put.
+  - Choosing **Follow** from the right-click menu locks the camera again.
+- **Chase view from behind.** The default follow offset (2 m back, 2 m to the side, 2 m up) gives an angled view. Publishing a `FOLLOW` message to `/gui/track` with offset `x: -2.5, y: 0, z: 1.0` puts the camera straight behind the drone, and it stays behind as the drone turns. Added to Daily use.
+- **Daily use reorganized.** World and camera material now sits under one **Gazebo** section, with a jump table and a note on launch settings (in front of `make`) versus `gz` commands (second tab, never at `pxh>`).
+- **Gamepad.** Flew the drone around Baylands with a Logitech F310 through QGroundControl's joystick support.
+- **First mission.** Planned and saved a mission in QGroundControl's Plan view. Things learned on the way:
+  - The **Fence** tab draws a boundary the drone must stay inside. The route itself is built on the **Mission** tab from waypoints.
+  - Each waypoint has its own altitude. A **Pattern → Survey** flies back-and-forth lines at a single altitude.
+  - **Flight Speed** on a waypoint applies from that waypoint onward, not on the leg leading to it.
+  - **Return** adds a return-to-launch at the end. **ROI** points the drone or camera at a spot while it flies.
+  - **Save** writes a plan file on the Mac. **Upload** is what sends the mission to PX4.
+- Baylands carries real GPS coordinates (a park in Sunnyvale, California), so QGroundControl shows the drone over the matching spot on its map. Gazebo only models a patch of the park, so it looks like an island.
+
+**Not yet tested**
+- `PX4_GZ_NO_FOLLOW=1` (start with a free camera) and `PX4_GZ_FOLLOW_OFFSET_X/Y/Z` (start in chase view). Both were read from PX4's startup script (`px4-rc.gzsim`), not run.
+- The `gz` commands in the docs are written to run after `source .venv/bin/activate`. During the session they were run after sourcing `build/px4_sitl_default/gz_env.sh` instead.
+- Why the earlier Gazebo server was left running after the previous shutdown.
+
+**Next**
+- **Computer vision with ROS 2.** ROS 2 isn't well supported on macOS, so run it in a Linux Docker container, fly a camera model such as `gz_x500_mono_cam`, and bridge the camera feed into ROS 2.
+- **More mission planning** in QGroundControl: upload and fly a mission, and watch it in Gazebo.
+
+---
+
 ## Parking lot
 
 Things to do later, each written up as its own notes when we do it:
