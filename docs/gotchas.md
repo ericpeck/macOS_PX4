@@ -67,7 +67,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 ## 3. Gazebo's camera won't move: it's locked onto the drone
 
-**Step:** Daily use, after `make px4_sitl gz_x500` (see [Move the camera in Gazebo](daily-use.md#move-the-camera-in-gazebo))
+**Step:** Daily use, after `make px4_sitl gz_x500` (see [Move the camera](daily-use.md#move-the-camera))
 **Symptom:** Gazebo is loaded and the drone is visible, but dragging or scrolling with the mouse in the 3D view does nothing, even with the arrow (select) tool picked. The launch output contains:
 
 ```

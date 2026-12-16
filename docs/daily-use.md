@@ -100,7 +100,23 @@ Or use **Takeoff** / **Land** in QGC's left toolbar.
 
 ---
 
-## Fly in a different world (optional)
+## Gazebo
+
+Everything about the simulator window itself: which world the drone flies in, and how the camera behaves. None of it is needed for a basic flight.
+
+| I want to… | Go to |
+|---|---|
+| Fly somewhere with scenery instead of the grey plane | [Fly in a different world](#fly-in-a-different-world-optional) |
+| Pan, zoom and rotate the view | [Move the camera](#move-the-camera) |
+| Fix a camera that ignores the mouse | [The mouse does nothing](#the-mouse-does-nothing-the-camera-is-locked-onto-the-drone) |
+| Watch the drone from behind while flying | [Chase view](#follow-the-drone-from-directly-behind-chase-view) |
+
+Two kinds of setting are used here:
+
+- **Launch settings** go in front of `make` in tab 1, such as `PX4_GZ_WORLD=baylands`. PX4 reads them once, at start.
+- **`gz` commands** talk to Gazebo directly while the sim is running. They go in **tab 2**, never at the `pxh>` prompt, and that tab needs PX4's environment first (the `cd`, `source` and `export` lines shown with each command).
+
+### Fly in a different world (optional)
 
 The normal start command puts the drone in the **default world**, which is just an empty grey ground plane. PX4 ships with other worlds that have scenery. **Baylands** is a park with trees and water.
 
@@ -128,7 +144,7 @@ pkill -x px4
 pgrep -fl "px4|gz sim"           # should print nothing
 ```
 
-### Other worlds
+#### Other worlds
 
 Each `.sdf` file in `PX4-Autopilot/Tools/simulation/gz/worlds/` is a world. Use its name without `.sdf`:
 
@@ -147,9 +163,7 @@ ls ~/playground/sandbox/PX4-project/PX4-Autopilot/Tools/simulation/gz/worlds/
 
 Some worlds in that folder are made for other vehicles (for example `rover` and `underwater`), so they may not suit the quadcopter.
 
----
-
-## Move the camera in Gazebo
+### Move the camera
 
 Mouse controls in the 3D view (click once on empty ground first):
 
@@ -159,7 +173,7 @@ Mouse controls in the 3D view (click once on empty ground first):
 | Zoom | Scroll wheel, or right-drag |
 | Rotate | Hold the scroll wheel down and drag, or `Shift` + left-drag |
 
-### The mouse does nothing: the camera is locked onto the drone
+#### The mouse does nothing: the camera is locked onto the drone
 
 When PX4 starts, it tells Gazebo's camera to **follow the drone** (the launch output shows `Setting camera to follow x500_0`). While follow is on, the camera stays glued to the drone and dragging with the mouse appears to do nothing. Choosing **Follow** from the right-click menu turns the same lock on.
 
@@ -189,7 +203,7 @@ It combines with a world: `PX4_GZ_NO_FOLLOW=1 PX4_GZ_WORLD=baylands make px4_sit
 
 Without the lock, the camera won't chase the drone when it takes off. To get that back, right-click the drone (or `x500_0` in the entity tree) and choose **Follow**. The mouse stops moving the view again until you release it with Fix 1.
 
-### Follow the drone from directly behind (chase view)
+#### Follow the drone from directly behind (chase view)
 
 Handy when flying with a gamepad. PX4's default follow position is 2 m back, 2 m to the side and 2 m up, so you watch the drone from an angle. This puts the camera straight behind it instead, and it stays behind as the drone turns.
 
@@ -298,7 +312,7 @@ Then run `pgrep -fl "px4|gz sim"` again to confirm it prints nothing.
 | Start PX4 + Gazebo | `make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
 | Start in the Baylands world | `PX4_GZ_WORLD=baylands make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
 | Start with a free camera | `PX4_GZ_NO_FOLLOW=1 make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
-| Unlock the camera in a running sim | See [Move the camera in Gazebo](#move-the-camera-in-gazebo) | Tab 2 |
+| Unlock the camera in a running sim | See [Move the camera](#move-the-camera) | Tab 2 |
 | Chase view from behind the drone | See [Follow the drone from directly behind](#follow-the-drone-from-directly-behind-chase-view) | Tab 2 |
 | Open QGC | `open -a QGroundControl` | Tab 2 |
 | Quit QGC | `osascript -e 'quit app "QGroundControl"'` | Tab 2 |
