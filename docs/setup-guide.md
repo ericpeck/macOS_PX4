@@ -27,7 +27,7 @@ Tested with:
 - [x] macOS
 - [x] Homebrew
 - [x] Xcode: `xcode-select -p` → `/Applications/Xcode.app/Contents/Developer`. The full Xcode app is installed and selected, which includes the command line tools.
-- [x] Python 3.15 works for PX4 + Gazebo (confirmed on the first attempt). ArduPilot on 3.15 is not confirmed yet.
+- [x] Python 3.15 works for PX4 + Gazebo (confirmed on the first attempt and again on this run).
 
 ### Before your first commit (public repo)
 
@@ -242,13 +242,15 @@ Wait until QGC's top bar says **Ready** (see 2.3).
 commander takeoff
 ```
 
-✅ **Success looks like:** the drone arms and climbs in Gazebo, and QGC's altitude readout goes up.
+✅ **Success looks like:** the drone arms and climbs in Gazebo (you'll see it lift away from its shadow). QGC's status changes to **Flying**, the flight mode to **Hold**, and the altitude readout climbs to roughly 8 ft (2.5 m).
+
+![PX4 first flight: Gazebo (top) and QGroundControl (bottom)](images/px4-first-flight.png)
 
 ```
 commander land
 ```
 
-✅ The drone comes back down and disarms by itself.
+✅ **Success looks like:** the drone comes back down, and PX4 prints that it disarmed by landing. QGC goes back to **Ready**.
 
 > You can also do this from QGC: click **Takeoff** in the left toolbar, then confirm with the slider at the bottom.
 
@@ -256,15 +258,3 @@ commander land
 
 - In tab 1 at `pxh>`: `shutdown` (or `Ctrl+C`). That closes PX4 and Gazebo.
 - Quit QGroundControl normally (`Cmd+Q`).
-
-## 4. ArduPilot SITL
-
-_TBD_
-
-## 5. First flight: ArduPilot SITL + Gazebo + QGroundControl
-
-_TBD_
-
-## 6. Verify everything
-
-_TBD_

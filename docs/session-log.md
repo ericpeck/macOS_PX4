@@ -49,7 +49,7 @@ Running notes, kept as we go: decisions, what was run, what happened. Cleaned-up
   - PX4's build pointed at that 3.15 environment (`PYTHON_EXECUTABLE` in `CMakeCache.txt`).
   - Gazebo came separately, through PX4's pixi environment.
 - So for PX4 + Gazebo, 3.15 is **known to work**. Plan: stay on 3.15, and pin an older Python only if a tool actually fails.
-- Still unknown: ArduPilot and MAVProxy on 3.15. Its Python tools have more dependencies, so this is the most likely place for trouble.
+- (ArduPilot on 3.15 was an open question. It's out of scope for now, see below.)
 
 **PX4 install, in progress**
 - First commit ("Initial docs skeleton") pushed to GitHub.
@@ -80,12 +80,17 @@ Running notes, kept as we go: decisions, what was run, what happened. Cleaned-up
 - QGroundControl version: **5.2** (`defaults read .../Info.plist CFBundleShortVersionString`).
 - The new tab came back with `(base)` again: `conda deactivate` only lasts for one tab. Added this to gotcha #1.
 - ✅ **Milestone, step 3.3:** with QGC connected, `commander takeoff` armed and the drone **took off**. The full PX4 + Gazebo + QGroundControl stack works on macOS 27.4 / Python 3.15. Wrote setup guide section 3 (two-tab layout, takeoff, land, shutdown).
+  - Flight screenshot saved as `docs/images/px4-first-flight.png`: Gazebo with the drone in the air, and QGC showing **Flying / Hold** at about 8 ft. Also used as the README hero image.
+- `commander land`: the drone landed and **disarmed by landing** on its own. Section 3 is fully verified: takeoff, hover, land, disarm.
+- **Scope decision:** stick to **PX4 only** for now. Took ArduPilot out of the setup guide and the README. It's in the parking lot instead.
 
 ---
 
 ## Parking lot
 
 Things to do later, each written up as its own notes when we do it:
+
+- **ArduPilot SITL** (maybe). Would be its own section. Open question: does its Python tooling (MAVProxy) work on Python 3.15? ArduPilot's macOS script offers a pyenv Python 3.10 as a fallback.
 
 - **pixi post-link scripts were skipped** (gdk-pixbuf, glib-networking). Only enable them if Gazebo shows missing icons or images, or network/TLS errors.
 - **`brew upgrade` after everything works.** Record which versions changed, re-run the smoke tests, and log anything that breaks as a gotcha.
