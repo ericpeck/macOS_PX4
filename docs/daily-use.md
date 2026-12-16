@@ -100,6 +100,47 @@ Or use **Takeoff** / **Land** in QGC's left toolbar.
 
 ---
 
+## Fly in a different world (optional)
+
+The normal start command puts the drone in the **default world**, which is just an empty grey ground plane. PX4 ships with other worlds that have scenery. **Baylands** is a park with trees and water.
+
+You choose the world when you **start** the sim, so if it's already running, stop it first (`shutdown` at `pxh>`, see [Shut down](#shut-down)). QGroundControl can stay open. It reconnects by itself.
+
+🖥️ **Terminal:** tab 1
+📁 **Run from:** `~/playground/sandbox/PX4-project/PX4-Autopilot`
+
+```bash
+conda deactivate                 # only if your prompt shows (base), see gotcha #1
+cd ~/playground/sandbox/PX4-project/PX4-Autopilot
+source .venv/bin/activate
+PX4_GZ_WORLD=baylands make px4_sitl gz_x500
+```
+
+It's the same as the normal start, with `PX4_GZ_WORLD=baylands` written in front of `make` on the same line. That picks the world for this one launch only. Next time, the plain `make px4_sitl gz_x500` gives you the grey default world again.
+
+✅ **Ready when:** the Terminal shows `pxh>` and the Gazebo window shows the quadcopter in the park. The **first** launch of a new world can take a few minutes, because Gazebo downloads the scenery from the internet. After that it's cached.
+
+### Other worlds
+
+Each `.sdf` file in `PX4-Autopilot/Tools/simulation/gz/worlds/` is a world. Use its name without `.sdf`:
+
+```bash
+ls ~/playground/sandbox/PX4-project/PX4-Autopilot/Tools/simulation/gz/worlds/
+```
+
+| World | Use it with |
+|---|---|
+| `default` | Empty grey ground plane (what you get with no setting) |
+| `baylands` | `PX4_GZ_WORLD=baylands make px4_sitl gz_x500` |
+| `forest` | `PX4_GZ_WORLD=forest make px4_sitl gz_x500` |
+| `lawn` | `PX4_GZ_WORLD=lawn make px4_sitl gz_x500` |
+| `walls` | `PX4_GZ_WORLD=walls make px4_sitl gz_x500` |
+| `windy` | `PX4_GZ_WORLD=windy make px4_sitl gz_x500` |
+
+Some worlds in that folder are made for other vehicles (for example `rover` and `underwater`), so they may not suit the quadcopter.
+
+---
+
 ## Shut down
 
 Do it in this order: **land → PX4 → QGC**.
@@ -175,6 +216,7 @@ Then run `pgrep -fl "px4|gz sim"` again to confirm it prints nothing.
 | I want to… | Command | Where |
 |---|---|---|
 | Start PX4 + Gazebo | `make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
+| Start in the Baylands world | `PX4_GZ_WORLD=baylands make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
 | Open QGC | `open -a QGroundControl` | Tab 2 |
 | Quit QGC | `osascript -e 'quit app "QGroundControl"'` | Tab 2 |
 | Take off / land | `commander takeoff` / `commander land` | `pxh>` |
