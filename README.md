@@ -25,10 +25,10 @@ The official guides don't cover everything you need on macOS. This repo walks th
 | Homebrew | 7.0.20 |
 | System Python | 3.15.3 (Homebrew) |
 | macOS | 27.4 (build 26D5036g) |
-| PX4 | _TBD_ |
+| PX4 | `main` @ `6d0af97bce` (v1.18.0-beta1-2091, 2026-12-15) |
 | ArduPilot | _TBD_ |
-| Gazebo | _TBD_ |
-| QGroundControl | _TBD_ |
+| Gazebo | Harmonic, gz-sim 8.10.0 (via PX4's pixi environment) |
+| QGroundControl | 5.2 |
 
 ## Folder layout
 

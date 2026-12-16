@@ -27,6 +27,8 @@ Running notes, kept as we go: decisions, what was run, what happened. Cleaned-up
   - No real home coordinates for the sim's home location.
   - Build folders, Python environments, and logs are gitignored from day one.
 - Commands are run by hand in Terminal, and the output is captured into these docs.
+- Instructions should be **dummy-proof**: every step names its folder (📁 Run from), includes its own `cd`, says which Terminal tab to use (🖥️ new tab vs. same tab), and says what success looks like.
+- No `brew upgrade` during setup. Versions stay frozen until everything works, so the notes match what was actually run. Upgrading comes later, as its own documented step.
 
 **Done**
 - Created the starter files: README, setup guide outline, gotchas template, `.gitignore`, and this log.
@@ -48,3 +50,42 @@ Running notes, kept as we go: decisions, what was run, what happened. Cleaned-up
   - Gazebo came separately, through PX4's pixi environment.
 - So for PX4 + Gazebo, 3.15 is **known to work**. Plan: stay on 3.15, and pin an older Python only if a tool actually fails.
 - Still unknown: ArduPilot and MAVProxy on 3.15. Its Python tools have more dependencies, so this is the most likely place for trouble.
+
+**PX4 install, in progress**
+- First commit ("Initial docs skeleton") pushed to GitHub.
+- Step 1.1 done: added `ulimit -S -n 2048` to `~/.zshrc` and reloaded it.
+- Step 1.2 done: cloned PX4-Autopilot into `PX4-project/` and initialized the submodules (all 35 checked out cleanly).
+  - Commit: `6d0af97bce` (`v1.18.0-beta1-2091`, 2026-12-15).
+- Noticed the Terminal prompt shows `(base)`, which means a conda environment is active. Logged it as **gotcha #1**: run `conda deactivate` before PX4's setup script, so `.venv` is built from Homebrew's Python. Added a warning to setup guide step 1.3.
+- Ran `conda deactivate`. `which python3` printed `python3: aliased to /opt/homebrew/bin/python3`, so a shell alias in the zsh config points `python3` at Homebrew. Possibly a leftover fix from the first attempt. Aliases only apply to commands typed by hand, not to scripts, so we still need to check what the setup script will actually get from `PATH`.
+- Checked what scripts actually get: `/usr/bin/env python3` → Homebrew `python@3.15`. Good to run the setup script. Logged as **gotcha #2** (an alias isn't what scripts see). The machine also has pyenv, a python.org 3.14 and Apple's Python on `PATH`, but Homebrew comes first.
+- Step 1.3 done: `./Tools/setup/macos.sh --sim-tools` finished cleanly ("All set! The PX4 Autopilot toolchain was installed.").
+  - `.venv` built on **Python 3.15**. Every PX4 Python dependency installed with no errors (numpy 2.5.5, pymavlink 2.4.50, mavsdk 4.2.1, etc.).
+  - Gazebo installed into the pixi environment ("The default environment has been installed.").
+  - The script itself **upgraded pixi 0.86.0 → 0.87.0** through Homebrew. So "no brew upgrade" doesn't fully freeze things: the setup script updates whatever it needs.
+  - Harmless output: pip "new release available" notices, a `libgeotiff already installed` warning, and a pixi warning about skipped post-link scripts (logged under *Expected warnings* in gotchas).
+- Setup guide: every step now has a 📁 **Run from** line and its own `cd`.
+- ✅ **Milestone, step 1.5:** `make px4_sitl gz_x500` built PX4 and launched Gazebo with the x500 quadcopter. No errors.
+  - Gazebo reported **gz-sim 8.10.0**. PX4 started, spawned `x500_0`, and reached the `pxh>` prompt ("Startup script returned successfully").
+  - Warnings seen (all harmless, added to *Expected warnings*): `gz_frame_id` SDF warnings, LED open failed, `no heading reference`, `No connection to the GCS`.
+  - Saved a screenshot of Gazebo with the x500 as `docs/images/gazebo-x500-px4.png`. Screenshot rule: milestones only, Terminal output as text not images, and crop out anything showing the username.
+- Tried `commander takeoff` with no ground station connected. It was refused, as expected:
+  ```
+  WARN  [commander] Arming denied: Resolve system health failures first
+  INFO  [tone_alarm] notify negative
+  ```
+  The health failure is `No connection to the GCS`. Next: install QGroundControl, then retry.
+- Step 2.1: QGroundControl is already installed (`/Applications/QGroundControl.app`) from the first attempt. Checked from a new Terminal tab, in `PX4-project` for consistency.
+- ✅ **Milestone, step 2.3:** opened QGroundControl and it auto-connected to PX4 SITL. Status shows **Ready**, 10 satellites, 100% battery, and the drone is at PX4's default home (Zurich). Screenshot saved as `docs/images/qgc-connected-px4.png`. It shows only the default Zurich location, no personal info.
+- QGroundControl version: **5.2** (`defaults read .../Info.plist CFBundleShortVersionString`).
+- The new tab came back with `(base)` again: `conda deactivate` only lasts for one tab. Added this to gotcha #1.
+- ✅ **Milestone, step 3.3:** with QGC connected, `commander takeoff` armed and the drone **took off**. The full PX4 + Gazebo + QGroundControl stack works on macOS 27.4 / Python 3.15. Wrote setup guide section 3 (two-tab layout, takeoff, land, shutdown).
+
+---
+
+## Parking lot
+
+Things to do later, each written up as its own notes when we do it:
+
+- **pixi post-link scripts were skipped** (gdk-pixbuf, glib-networking). Only enable them if Gazebo shows missing icons or images, or network/TLS errors.
+- **`brew upgrade` after everything works.** Record which versions changed, re-run the smoke tests, and log anything that breaks as a gotcha.
