@@ -149,6 +149,48 @@ Some worlds in that folder are made for other vehicles (for example `rover` and 
 
 ---
 
+## Move the camera in Gazebo
+
+Mouse controls in the 3D view (click once on empty ground first):
+
+| Action | Mouse |
+|---|---|
+| Pan | Left-drag |
+| Zoom | Scroll wheel, or right-drag |
+| Rotate | Hold the scroll wheel down and drag, or `Shift` + left-drag |
+
+### The mouse does nothing: the camera is locked onto the drone
+
+When PX4 starts, it tells Gazebo's camera to **follow the drone** (the launch output shows `Setting camera to follow x500_0`). While follow is on, the camera stays glued to the drone and dragging with the mouse appears to do nothing. Choosing **Follow** from the right-click menu turns the same lock on.
+
+**Fix 1: release the camera in a running sim**
+
+🖥️ **Terminal:** tab 2 (tab 1 is busy at `pxh>`)
+📁 **Run from:** `~/playground/sandbox/PX4-project/PX4-Autopilot`
+
+```bash
+cd ~/playground/sandbox/PX4-project/PX4-Autopilot
+source .venv/bin/activate
+export GZ_IP=127.0.0.1
+gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 3000 --req 'data: ""'
+```
+
+✅ **Worked when:** it prints `data: true` and the mouse moves the view.
+
+> Publishing `track_mode: NONE` to the `/gui/track` topic looks like it should do the same thing, but it doesn't. It clears what Gazebo reports on `/gui/currently_tracked` while the camera stays locked.
+
+**Fix 2: start without the lock** (read from PX4's startup script, not yet tested here)
+
+```bash
+PX4_GZ_NO_FOLLOW=1 make px4_sitl gz_x500
+```
+
+It combines with a world: `PX4_GZ_NO_FOLLOW=1 PX4_GZ_WORLD=baylands make px4_sitl gz_x500`.
+
+Without the lock, the camera won't chase the drone when it takes off. To get that back, right-click the drone (or `x500_0` in the entity tree) and choose **Follow**. The mouse stops moving the view again until you release it with Fix 1.
+
+---
+
 ## Shut down
 
 Do it in this order: **land → PX4 → QGC**.
@@ -225,6 +267,8 @@ Then run `pgrep -fl "px4|gz sim"` again to confirm it prints nothing.
 |---|---|---|
 | Start PX4 + Gazebo | `make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
 | Start in the Baylands world | `PX4_GZ_WORLD=baylands make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
+| Start with a free camera | `PX4_GZ_NO_FOLLOW=1 make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
+| Unlock the camera in a running sim | See [Move the camera in Gazebo](#move-the-camera-in-gazebo) | Tab 2 |
 | Open QGC | `open -a QGroundControl` | Tab 2 |
 | Quit QGC | `osascript -e 'quit app "QGroundControl"'` | Tab 2 |
 | Take off / land | `commander takeoff` / `commander land` | `pxh>` |

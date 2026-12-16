@@ -65,6 +65,38 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 >
 > `type -a python3` also showed how crowded a Mac's Python setup can get: Homebrew (listed several times), a pyenv shim (`~/.pyenv/shims`), a python.org install (`/Library/Frameworks/Python.framework/Versions/3.14`), `/usr/local/bin` and Apple's `/usr/bin/python3`. Only the **first** one in `PATH` matters to scripts. Repeated entries are harmless, but they usually mean `~/.zshrc` adds the same folders to `PATH` more than once.
 
+## 3. Gazebo's camera won't move: it's locked onto the drone
+
+**Step:** Daily use, after `make px4_sitl gz_x500` (see [Move the camera in Gazebo](daily-use.md#move-the-camera-in-gazebo))
+**Symptom:** Gazebo is loaded and the drone is visible, but dragging or scrolling with the mouse in the 3D view does nothing, even with the arrow (select) tool picked. The launch output contains:
+
+```
+INFO  [init] Setting camera to follow x500_0
+INFO  [init] Camera follow offset set to -2.0, -2.0, 2.0
+```
+
+**Cause:** PX4's startup script tells Gazebo's camera to follow the drone at a fixed offset. While follow is on, Gazebo puts the camera back at that offset on every frame, so mouse moves never stick. Choosing **Follow** from the right-click menu turns the same lock on again.
+**Fix:** Release the camera with Gazebo's follow service and an empty target. Run it in a second Terminal tab, because the first is busy at `pxh>`:
+
+```bash
+cd ~/playground/sandbox/PX4-project/PX4-Autopilot
+source .venv/bin/activate
+export GZ_IP=127.0.0.1
+gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 3000 --req 'data: ""'
+```
+
+It prints `data: true`, and the mouse then moves the view.
+
+To avoid the lock from the start, launch with `PX4_GZ_NO_FOLLOW=1` in front of `make` (read from PX4's startup script, not yet tested here):
+
+```bash
+PX4_GZ_NO_FOLLOW=1 make px4_sitl gz_x500
+```
+
+**Why it works:** With no follow target, Gazebo stops repositioning the camera each frame, so the normal mouse controls take over.
+
+> What did **not** work: publishing `track_mode: NONE` to the `/gui/track` topic. `/gui/currently_tracked` then reports nothing, which looks like success, but the camera stays locked. To check whether the camera is really free, move it with the `/gui/move_to/pose` service and watch `/gui/camera/pose`. If it snaps back to the drone, follow is still on.
+
 
 ---
 
