@@ -120,6 +120,14 @@ It's the same as the normal start, with `PX4_GZ_WORLD=baylands` written in front
 
 ✅ **Ready when:** the Terminal shows `pxh>` and the Gazebo window shows the quadcopter in the park. The **first** launch of a new world can take a few minutes, because Gazebo downloads the scenery from the internet. After that it's cached.
 
+❌ **Gazebo window never opens, or you still get the grey world:** an old Gazebo is still running in the background. PX4 finds it, prints `gazebo already running world: default`, and connects to it instead of starting the new world, so no window opens. Type `shutdown` at `pxh>`, then clear the leftovers and launch again:
+
+```bash
+pkill -f "gz sim"
+pkill -x px4
+pgrep -fl "px4|gz sim"           # should print nothing
+```
+
 ### Other worlds
 
 Each `.sdf` file in `PX4-Autopilot/Tools/simulation/gz/worlds/` is a world. Use its name without `.sdf`:
