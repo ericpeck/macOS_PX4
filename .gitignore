@@ -1,0 +1,47 @@
+# --- macOS ---
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# --- Editors ---
+.vscode/
+.idea/
+*.swp
+
+# --- Python environments ---
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.pixi/
+
+# --- Source checkouts and builds (these live OUTSIDE this repo, but just in case) ---
+PX4-Autopilot/
+ardupilot/
+build/
+*.app
+*.dmg
+*.AppImage
+
+# --- Simulator output: logs, flight logs, parameter dumps ---
+logs/
+log/
+*.log
+*.ulg
+*.tlog
+*.tlog.raw
+*.bin
+eeprom.bin
+mav.parm
+mav.tlog*
+terrain/
+
+# --- Secrets and personal settings ---
+.env
+.env.*
+*.pem
+*.key
+secrets/
+local/

@@ -1,0 +1,50 @@
+# macOS_PX4
+
+A clean, reproducible setup for running drone flight-control simulation on an Apple Silicon Mac:
+
+- **PX4 Autopilot** (software-in-the-loop simulation)
+- **ArduPilot** (software-in-the-loop simulation)
+- **Gazebo Harmonic** (3D physics simulator)
+- **QGroundControl** (ground control station)
+
+The official guides don't cover everything you need on macOS. This repo walks through the whole install step by step. It also records every problem hit along the way, along with the fix that worked and why it worked.
+
+## Docs
+
+| Doc | What's in it |
+|---|---|
+| [Setup guide](docs/setup-guide.md) | The install, in order, with exact commands |
+| [Gotchas](docs/gotchas.md) | Every issue hit on macOS, its cause, and the fix |
+| [Session log](docs/session-log.md) | Running notes from each work session |
+
+## Test machine
+
+| | |
+|---|---|
+| Hardware | Apple Silicon MacBook Pro |
+| Homebrew | 7.0.20 |
+| System Python | 3.15.3 (Homebrew) |
+| macOS | 27.4 (build 26D5036g) |
+| PX4 | _TBD_ |
+| ArduPilot | _TBD_ |
+| Gazebo | _TBD_ |
+| QGroundControl | _TBD_ |
+
+## Folder layout
+
+The source checkouts live next to this repo, not inside it:
+
+```
+PX4-project/
+├── macOS_PX4/       ← this repo (docs only)
+├── PX4-Autopilot/   ← PX4 source + build
+└── ardupilot/       ← ArduPilot source + build
+```
+
+## Status
+
+🚧 Work in progress: being rebuilt from scratch and documented as it goes.
+
+## Privacy
+
+This repo is public. Examples use `~` for the home folder and placeholders such as `johndoe` / `John Doe` for any username, name or hostname. Keep real names, emails, IP addresses, serial numbers and home GPS coordinates out of docs, screenshots and pasted logs.
