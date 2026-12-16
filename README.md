@@ -15,6 +15,7 @@ The official guides don't cover everything you need on macOS. This repo walks th
 | Doc | What's in it |
 |---|---|
 | [Setup guide](docs/setup-guide.md) | The install, in order, with exact commands |
+| [Daily use](docs/daily-use.md) | Already installed? Start up, fly, and shut down cleanly |
 | [Gotchas](docs/gotchas.md) | Every issue hit on macOS, its cause, and the fix |
 | [Session log](docs/session-log.md) | Running notes from each work session |
 

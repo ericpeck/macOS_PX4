@@ -1,0 +1,184 @@
+# Daily use: start up and shut down
+
+For when everything is **already installed and working** (see the [setup guide](setup-guide.md) if not). This page is the routine: start the sim, fly, shut everything down cleanly.
+
+You'll use **two Terminal tabs**:
+
+| Tab | What runs there |
+|---|---|
+| 1 | PX4 + Gazebo. Stays busy at the `pxh>` prompt. |
+| 2 | Opens QGroundControl. Free for other commands after that. |
+
+---
+
+## All the commands, in order
+
+Every Terminal command for a full session, start to finish. The sections below explain each one.
+
+**Tab 1: start PX4 + Gazebo**
+
+```bash
+conda deactivate
+cd ~/playground/sandbox/PX4-project/PX4-Autopilot
+source .venv/bin/activate
+make px4_sitl gz_x500
+```
+
+**Tab 2 (`Cmd+T`): open QGroundControl**
+
+```bash
+open -a QGroundControl
+```
+
+**Tab 1, at `pxh>`: fly**
+
+```
+commander takeoff
+commander land
+```
+
+**Tab 1, at `pxh>`: stop PX4 + Gazebo**
+
+```
+shutdown
+```
+
+**Tab 2: quit QGroundControl and check for leftovers**
+
+```bash
+osascript -e 'quit app "QGroundControl"'
+pgrep -fl "px4|gz sim"
+```
+
+**Tab 1: leave PX4's Python environment**
+
+```bash
+deactivate
+```
+
+> `conda deactivate` is harmless if conda isn't active. It may just print a note, so it's safe to always run it.
+
+---
+
+## Start up
+
+### 1. Start PX4 + Gazebo
+
+🖥️ **Terminal:** tab 1
+📁 **Run from:** `~/playground/sandbox/PX4-project/PX4-Autopilot`
+
+```bash
+conda deactivate                 # only if your prompt shows (base), see gotcha #1
+cd ~/playground/sandbox/PX4-project/PX4-Autopilot
+source .venv/bin/activate
+make px4_sitl gz_x500
+```
+
+✅ **Ready when:** the Terminal shows `pxh>` and the Gazebo window has the quadcopter on the ground. After the first build, this takes seconds instead of minutes.
+
+### 2. Open QGroundControl
+
+🖥️ **Terminal:** tab 2 (`Cmd+T`)
+📁 **Run from:** anywhere
+
+```bash
+open -a QGroundControl
+```
+
+✅ **Ready when:** QGC's top-left status says **Ready**. PX4 won't arm until this connects.
+
+### 3. Fly
+
+🖥️ **Terminal:** tab 1, at `pxh>`
+
+```
+commander takeoff
+commander land
+```
+
+Or use **Takeoff** / **Land** in QGC's left toolbar.
+
+---
+
+## Shut down
+
+Do it in this order: **land → PX4 → QGC**.
+
+### 1. Land and disarm
+
+If the drone is in the air, land it first:
+
+```
+commander land
+```
+
+✅ Wait for PX4 to report it **disarmed by landing**.
+
+### 2. Stop PX4 + Gazebo
+
+🖥️ **Terminal:** tab 1, at `pxh>`
+
+```
+shutdown
+```
+
+(`Ctrl+C` also works.)
+
+✅ **Done when:** the Gazebo window closes and tab 1 is back to a normal shell prompt (no `pxh>`).
+
+### 3. Quit QGroundControl
+
+🖥️ **Terminal:** tab 2
+📁 **Run from:** anywhere
+
+```bash
+osascript -e 'quit app "QGroundControl"'
+```
+
+(Or click into QGC and press `Cmd+Q`.)
+
+### 4. Tidy up the Terminal
+
+🖥️ **Terminal:** tab 1
+
+```bash
+deactivate        # leaves PX4's Python environment; the (.venv) disappears from the prompt
+```
+
+Then close the extra tabs.
+
+### 5. Check nothing is left running (optional, but do this if anything misbehaved)
+
+Sometimes Gazebo or PX4 keeps running in the background after a crash or a closed tab, and the **next** launch then fails or opens two drones.
+
+🖥️ **Terminal:** any tab
+📁 **Run from:** anywhere
+
+```bash
+pgrep -fl "px4|gz sim"
+```
+
+✅ **Clean:** prints nothing.
+❌ **Leftovers:** it prints process lines. Stop them:
+
+```bash
+pkill -f "gz sim"
+pkill -x px4
+```
+
+Then run `pgrep -fl "px4|gz sim"` again to confirm it prints nothing.
+
+---
+
+## Quick reference
+
+| I want to… | Command | Where |
+|---|---|---|
+| Start PX4 + Gazebo | `make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
+| Open QGC | `open -a QGroundControl` | Tab 2 |
+| Quit QGC | `osascript -e 'quit app "QGroundControl"'` | Tab 2 |
+| Take off / land | `commander takeoff` / `commander land` | `pxh>` |
+| Stop PX4 + Gazebo | `shutdown` | `pxh>` |
+| Leave the Python env | `deactivate` | Tab 1 |
+| Find leftovers | `pgrep -fl "px4\|gz sim"` | Any tab |
+| Kill leftovers | `pkill -f "gz sim"; pkill -x px4` | Any tab |

@@ -83,6 +83,7 @@ Running notes, kept as we go: decisions, what was run, what happened. Cleaned-up
   - Flight screenshot saved as `docs/images/px4-first-flight.png`: Gazebo with the drone in the air, and QGC showing **Flying / Hold** at about 8 ft. Also used as the README hero image.
 - `commander land`: the drone landed and **disarmed by landing** on its own. Section 3 is fully verified: takeoff, hover, land, disarm.
 - **Scope decision:** stick to **PX4 only** for now. Took ArduPilot out of the setup guide and the README. It's in the parking lot instead.
+- Added **docs/daily-use.md**: the routine for an existing install. Start up (two tabs), fly, shut down in order (land → `shutdown` → quit QGC → `deactivate`), check for leftover Gazebo/PX4 processes, and a quick-reference table. _Shut-down steps written from standard PX4/Gazebo behavior. Verify on the next session._
 
 ---
 

@@ -258,3 +258,5 @@ commander land
 
 - In tab 1 at `pxh>`: `shutdown` (or `Ctrl+C`). That closes PX4 and Gazebo.
 - Quit QGroundControl normally (`Cmd+Q`).
+
+> From now on, use [Daily use](daily-use.md) for the everyday start-up and shut-down routine.
