@@ -189,6 +189,36 @@ It combines with a world: `PX4_GZ_NO_FOLLOW=1 PX4_GZ_WORLD=baylands make px4_sit
 
 Without the lock, the camera won't chase the drone when it takes off. To get that back, right-click the drone (or `x500_0` in the entity tree) and choose **Follow**. The mouse stops moving the view again until you release it with Fix 1.
 
+### Follow the drone from directly behind (chase view)
+
+Handy when flying with a gamepad. PX4's default follow position is 2 m back, 2 m to the side and 2 m up, so you watch the drone from an angle. This puts the camera straight behind it instead, and it stays behind as the drone turns.
+
+🖥️ **Terminal:** tab 2 (tab 1 is busy at `pxh>`)
+📁 **Run from:** `~/playground/sandbox/PX4-project/PX4-Autopilot`
+
+```bash
+cd ~/playground/sandbox/PX4-project/PX4-Autopilot
+source .venv/bin/activate
+export GZ_IP=127.0.0.1
+gz topic -t /gui/track -m gz.msgs.CameraTrack -p "track_mode: FOLLOW, follow_target: {name: 'x500_0'}, follow_offset: {x: -2.5, y: 0.0, z: 1.0}, follow_pgain: 1.0, track_pgain: 1.0"
+```
+
+The three numbers in `follow_offset` set where the camera sits, in metres:
+
+| Number | Meaning | Try |
+|---|---|---|
+| `x` | Behind the drone. More negative is further back. | `-2.5` close, `-4.0` further |
+| `y` | Sideways. `0.0` is straight behind. | `0.0` |
+| `z` | Above the drone. | `1.0` low, `1.5` higher |
+
+Run the `gz topic` line again with new numbers to adjust it while flying. Choosing **Follow** from the right-click menu may put the angled view back.
+
+To start with this view every time (read from PX4's startup script, not yet tested here):
+
+```bash
+PX4_GZ_FOLLOW_OFFSET_X=-2.5 PX4_GZ_FOLLOW_OFFSET_Y=0 PX4_GZ_FOLLOW_OFFSET_Z=1.0 make px4_sitl gz_x500
+```
+
 ---
 
 ## Shut down
@@ -269,6 +299,7 @@ Then run `pgrep -fl "px4|gz sim"` again to confirm it prints nothing.
 | Start in the Baylands world | `PX4_GZ_WORLD=baylands make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
 | Start with a free camera | `PX4_GZ_NO_FOLLOW=1 make px4_sitl gz_x500` | Tab 1, in `PX4-Autopilot`, `.venv` active |
 | Unlock the camera in a running sim | See [Move the camera in Gazebo](#move-the-camera-in-gazebo) | Tab 2 |
+| Chase view from behind the drone | See [Follow the drone from directly behind](#follow-the-drone-from-directly-behind-chase-view) | Tab 2 |
 | Open QGC | `open -a QGroundControl` | Tab 2 |
 | Quit QGC | `osascript -e 'quit app "QGroundControl"'` | Tab 2 |
 | Take off / land | `commander takeoff` / `commander land` | `pxh>` |
